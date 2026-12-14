@@ -1,0 +1,11 @@
+# Render Blueprint. Create the service from this file via Render's
+# "New +" -> "Blueprint" and point it at this repository.
+services:
+  - type: web
+    name: atlas
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true

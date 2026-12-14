@@ -1,0 +1,4 @@
+node_modules/
+*.zip
+# Linux coach binary is built in Docker / on the host; do not commit it.
+/coach

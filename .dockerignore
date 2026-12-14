@@ -1,0 +1,8 @@
+.git
+.gitignore
+node_modules
+*.zip
+coach.exe
+coach
+*.md
+README.txt
