@@ -1,0 +1,247 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas — Tactics Club</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#090a10;color:#f6f7ff;font:16px Arial,sans-serif;max-width:1320px;padding:0 5% 60px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:86px;border-bottom:1px solid #262733}strong{font-size:25px;letter-spacing:3px}em{color:#caf85a;font-style:normal}button{font:600 15px Arial;cursor:pointer;background:#1b1c28;color:inherit;padding:15px 21px;border:1px solid #ffffff18;border-radius:12px}button:hover{filter:brightness(1.23);border-color:#caf85a}nav button{background:none;border:0;color:#bcbcca;padding:10px}.lime{background:#caf85a;color:#101419}main{animation:enter .4s}section{position:relative;isolation:isolate;overflow:hidden;margin:30px 0 40px;background:radial-gradient(ellipse at 77% 50%,#554698,transparent 52%),linear-gradient(115deg,#151521,#201c39);border:1px solid #353449;border-radius:26px;padding:5%}small{font:bold 12px monospace;letter-spacing:2px;color:#cafa61}h1{font-size:clamp(48px,6.5vw,88px);line-height:.99;letter-spacing:-.063em;margin:23px 0}p{color:#bdbed1;line-height:1.55;max-width:400px;font-size:17px;margin:18px 0 28px}h2{font-size:29px;letter-spacing:-1px}article{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}article button{text-align:left;padding:0 0 24px;overflow:hidden;background:#14151f}article b,article span{display:block;margin:18px 22px 0;font-size:22px}article span{font:14px Arial;color:#babacf;margin-top:7px}svg{display:block;width:100%}.orbit{width:52%;position:absolute;right:0;top:0;height:100%;perspective:950px;z-index:-1}.plane{position:absolute;width:74%;left:13%;top:10%;aspect-ratio:1;transform-style:preserve-3d;display:grid;grid-template-columns:repeat(8,1fr);background:#34295f;border:5px solid #9183ed;border-radius:10px;box-shadow:0 8px #493999,0 15px #271a56,0 17px #aa93ff,0 35px 75px #100833;animation:float 7s ease-in-out infinite alternate}.plane i{position:relative;transform-style:preserve-3d;background:#b8acf8}.plane i.dark{background:#54478f}.plane u{position:absolute;bottom:50%;left:50%;text-decoration:none;font:clamp(32px,5vw,74px)/1 Georgia;transform-origin:bottom;transform:translateX(-50%) rotateZ(31deg) rotateX(-58deg);text-shadow:0 2px #847dac,0 4px #352b64,2px 6px 6px #15103199}
+@keyframes float{from{transform:translateY(-5%) rotateX(55deg) rotateZ(-34deg)}to{transform:translateY(-1%) rotateX(51deg) rotateZ(-27deg)}}@keyframes enter{from{opacity:.4;transform:translateY(10px)}}.game{display:grid;grid-template-columns:minmax(0,620px) 1fr;gap:5%;margin-top:35px}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;align-self:start;overflow:hidden;border-radius:14px;container-type:inline-size}.board button{position:relative;background:#c6bfff;border:0;border-radius:0;padding:0;color:#201a38;font:10cqw/1 'Segoe UI Symbol',serif}.board .d{background:#7465ae}.board .w{color:white;text-shadow:0 2px 3px #191431;-webkit-text-stroke:1px #322855}.board .sel{background:#bbed50}.target:after{content:"";position:absolute;inset:33%;background:#baff39;border-radius:50%;box-shadow:0 0 0 3px #23331780}.game button{margin-bottom:8px}.board button{margin:0}dialog{color:white;background:#191928;border:1px solid #46445e;border-radius:20px;padding:30px;max-width:min(450px,94vw)}dialog::backdrop{background:#050511cd}input{width:100%;padding:14px;margin-bottom:15px}
+@media(max-width:850px){article,.game{grid-template-columns:1fr}.game{gap:12px}header{height:auto;padding:15px 0;flex-wrap:wrap}nav{order:3;width:100%}section{padding:30px 6% 69vw}.orbit{width:100%;top:auto;bottom:0;height:67vw}.plane u{font-size:9vw}button{padding:13px}article{max-width:510px;margin:auto}}@media(prefers-reduced-motion:reduce){.plane{animation-play-state:paused}}
+
+.replay-stage{perspective:780px;padding:12px;border-radius:16px;background:radial-gradient(ellipse,#4c3f81,#161522 75%)}
+.replay-stage .board{transition:transform .45s,box-shadow .45s}
+.replay-stage.tilt .board{transform:rotateX(24deg) rotateZ(-4deg) scale(.94);box-shadow:0 8px #43366c,0 17px 25px #090810}
+.replay-stage button:disabled{opacity:1;cursor:default}.replay-stage .reply{box-shadow:inset 0 0 0 3px #caf85a}
+@media(prefers-reduced-motion:reduce){.replay-stage .board{transition:none}}
+
+.pitch-view{perspective:850px;background:radial-gradient(ellipse,#2c335b,#12131d);padding:36px 8% 52px;border-radius:20px;overflow:hidden}
+.pitch{position:relative;aspect-ratio:1.8;transform:rotateX(29deg);border:2px solid #add7b6;background:repeating-linear-gradient(90deg,#174d42 0 10%,#1e5949 10% 20%);box-shadow:0 10px #13362f}
+.pitch::before{content:"";position:absolute;inset:12% 8%;border:1px solid #b9e6bb}
+.pitch::after{content:"";position:absolute;left:42%;top:30%;width:16%;aspect-ratio:1;border:1px solid #b9e6bb;border-radius:50%}
+.player,.ball{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%;transition:left .7s ease,top .7s ease}
+.player{display:grid;place-items:center;width:clamp(24px,5vw,48px);aspect-ratio:1;background:#caf85a;color:#13251a;font-weight:bold;box-shadow:0 5px #77922f}
+.defender{background:#ad9fff;color:#181032;box-shadow:0 5px #6753a6}.ball{z-index:2;width:clamp(10px,2vw,20px);aspect-ratio:1;background:white;box-shadow:0 2px #9fa7ad}
+@media(prefers-reduced-motion:reduce){.player,.ball{transition:none}}
+</style>
+<header><strong><em>◢</em> ATLAS</strong><nav><button onclick="home()">Home</button><button onclick="learn()">Learn</button><button onclick="choose(false)">Play</button></nav><button class=lime onclick="choose(true)">＋ Invite a friend</button></header><main></main><dialog></dialog>
+<script>
+const main=document.querySelector('main'),modal=document.querySelector('dialog'),pieces={r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟',m:'●',d:'◉'},initial='RNBQKBNRPPPPPPPP'+' '.repeat(32)+'pppppppprnbqkbnr'
+let B,W,C,selected,forced,rights,ep,lesson,room,key,version,timer,message,online,side
+const lessons=[
+['Meet your pieces','Basics','Learn how each piece moves','#a999ff','♞','Select the white knight on b1. Jump two squares forward and one right to c3. Knights can leap over teammates.',57,42,'The knight now controls two central squares. Try moving each piece in a local game.'],
+['The fork','Attack','Create two threats at once','#cbfa63','♞','A winger draws the last defender, leaving two passing options. Jump your knight from e5 to a square that attacks both the king and rook.',28,11,'On d7 you check the king on f8 and attack the rook on b8. The king must escape first, leaving the rook exposed.'],
+['The pin','Control','Take away an opponent’s options','#65e4dd','♝','Imagine a defender who must stay in a passing lane to protect the goal. Move the bishop from c4 to line up the knight on c6 with the king on e8.',34,25,'From b5 your bishop looks through c6 to e8. The knight cannot move because that would expose its king.']]
+function home(){clearInterval(timer);room=null;history.replaceState(null,'',location.href.split('#')[0]);main.innerHTML=`<section><small>✦　TACTICS CLUB</small><h1>Think ahead.<br><em>Play smarter.</em></h1><p>Learn chess through football tactics, then challenge a friend to chess or checkers.</p><button class=lime onclick="football()">▷　Play the football challenge</button> <button onclick="choose(false)">♟　Play now</button><div class=orbit aria-hidden=true><div class=plane>${[...initial].map((x,i)=>'<i class="'+((i+(i>>3))%2?'dark':'')+'">'+(x.trim()?'<u style="color:'+(i<16?'#211a40':i==60?'#cbff53':'white')+'">'+pieces[x.toLowerCase()]+'</u>':'')+'</i>').join('')}</div></div></section><h2 id=lessons>Tactics lab</h2><article>${lessons.map(([name,t,sub,c,p],i)=>`<button onclick="start(${i})"><svg viewBox="0 0 360 150" style="background:${c}22"><g stroke="${c}" fill="none" opacity=".4"><path d="M20 14H340V136H20Z M180 14V136 M20 43H68V107H20 M340 43H292V107H340"/><circle cx="180" cy="75" r="36"/></g><path d="${['M96 106V43H180','M90 39L180 101L270 39','M78 115L280 30'][i]}" stroke="${c}" stroke-width="3" stroke-dasharray="6 5" fill="none"/><g fill="${c}"><circle cx="${[180,90,280][i]}" cy="${[43,39,30][i]}" r="9"/>${i?'<circle cx="'+(i==1?270:180)+'" cy="'+(i==1?39:72)+'" r="9"/>':''}<text x="${i==2?52:i?152:68}" y="122" font-size="66">${p}</text></g></svg><b>${name}</b><span>${sub}</span></button>`).join('')}</article>`}
+function football() {
+    clearInterval(timer);
+    room = null;
+    main.innerHTML = '<h2>Defend the counterattack</h2><p>A ball carrier has two teammates ready for a pass. You control the only defender. Which lane will you close?</p>'+
+        '<div class="pitch-view"><div class="pitch" role="img" aria-label="Football pitch with a ball carrier, two runners and one defender">'+
+        '<span class="player" style="left:28%;top:50%">10</span><span class="player" style="left:76%;top:23%">7</span>'+
+        '<span class="player" style="left:76%;top:77%">11</span><span class="player defender" style="left:56%;top:50%">D</span>'+
+        '<span class="ball" style="left:33%;top:50%"></span></div></div>'+
+        '<p aria-live="polite" id="pitch-feedback">Player 7 is high on the screen. Player 11 is low.</p>'+
+        '<button onclick="defend(true)">Cover player 7</button> <button onclick="defend(false)">Cover player 11</button> '+
+        '<button onclick="football()">Reset</button> <button hidden class="lime" id="pitch-chess" onclick="start(1)">Try the chess fork</button>';
+    scrollTo(0,0);
+}
+function defend(coverSeven) {
+    const defender = main.querySelector('.defender');
+    const ball = main.querySelector('.ball');
+    defender.style.top = coverSeven ? '34%' : '66%';
+    ball.style.left = '72%';
+    ball.style.top = coverSeven ? '77%' : '23%';
+    main.querySelector('#pitch-feedback').textContent =
+        'You covered player '+(coverSeven?'7':'11')+'. The ball carrier found player '+(coverSeven?'11':'7')+
+        ' in the open lane. A knight fork creates two threats at once. If one piece has to respond, the other can be left exposed.';
+    main.querySelector('#pitch-chess').hidden = false;
+}
+function learn(){home();document.querySelector('article').scrollIntoView({behavior:'smooth'})}
+function popup(html){modal.innerHTML=html+' <button onclick="modal.close()">Close</button>';modal.showModal()}
+function choose(inv){popup('<h2>'+(inv?'Invite a friend':'Play locally')+'</h2><p>'+(inv?'Share a room link. You play White.':'Two players on this device.')+'</p>'+['Chess','Checkers'].map((x,i)=>'<button class=lime onclick="modal.close();'+(inv?'invite('+i+')':'start(-1,'+i+')')+'">'+x+'</button> ').join(''))}
+const white=x=>x!=' '&&x==x.toLowerCase(),row=i=>i>>3,col=i=>i%8,put=(i,x)=>B=B.slice(0,i)+x+B.slice(i+1)
+function moves(i,attack=false){
+let a=[],x=B[i],p=x.toLowerCase(),w=white(x),f=w?-1:1,r=row(i),c=col(i)
+function ray(y,z,n=1){for(let k=1;k<=n;k++){let R=r+k*y,L=c+k*z,j=R*8+L;if(R<0||R>7||L<0||L>7)break
+if(B[j]!=' '){if(white(B[j])!=w)a.push(j);break}a.push(j)}}
+if(C){for(let y of p=='d'?[1,-1]:[f])for(let z of [-1,1]){
+let j=i+y*8+z,k=2*j-i
+if(c+z<0||c+z>7||!B[j])continue
+if(B[j]==' ')a.push(j)
+else if(white(B[j])!=w&&B[k]==' '&&Math.abs(col(k)-c)==2)a.push(k)}return a}
+if(p=='p'){let j=i+8*f
+if(!attack&&B[j]==' '){a.push(j);if(r==(w?6:1)&&B[j+8*f]==' ')a.push(j+8*f)}
+for(let k of [j-1,j+1])if(Math.abs(col(k)-c)==1&&B[k]&&(attack||k==ep||B[k]!=' '&&white(B[k])!=w))a.push(k)
+}else for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++){
+if(p=='n'){if(Math.abs(y*z)==2)ray(y,z);continue}
+if(Math.max(Math.abs(y),Math.abs(z))!=1||p=='b'&&!(y*z)||p=='r'&&y*z)continue
+ray(y,z,p=='k'?1:7)}
+if(!attack&&p=='k'&&rights.includes(i)&&!danger(i,w))for(let d of [-1,1]){
+let rook=i+(d==1?3:-4)
+if(rights.includes(rook)&&B[i+d]==' '&&B[i+2*d]==' '&&(d==1||B[i-3]==' ')&&!danger(i+d,w))a.push(i+2*d)}
+return a}
+function danger(j,w){return [...B].some((x,i)=>x!=' '&&white(x)!=w&&moves(i,true).includes(j))}
+function execute(i,j,prom='q'){
+let x=B[i],p=x.toLowerCase()
+if(C){if(Math.abs(row(i)-row(j))==2)put((i+j)/2,' ')
+if(row(j)==(W?0:7))x=W?'d':'D'}
+else{
+if(p=='p'&&j==ep)put(j+(W?8:-8),' ')
+if(p=='p'&&[0,7].includes(row(j)))x=W?prom:prom.toUpperCase()
+if(p=='k'&&Math.abs(i-j)==2){let k=i+(j>i?3:-4);put((i+j)/2,B[k]);put(k,' ')}
+rights=rights.filter(k=>k!=i&&k!=j);ep=p=='p'&&Math.abs(i-j)==16?(i+j)/2:-1}
+put(i,' ');put(j,x)}
+const jump=([i,j])=>Math.abs(row(i)-row(j))==2
+function legal(){
+let all=[...B].flatMap((x,i)=>x!=' '&&white(x)==W&&(forced<0||forced==i)?moves(i).map(j=>[i,j]):[])
+if(C)return all.some(jump)?all.filter(jump):all
+return all.filter(([i,j])=>{let save=[B,ep,rights];execute(i,j);let ok=!danger(B.indexOf(W?'k':'K'),W);[B,ep,rights]=save;return ok})}
+function start(l=-1,c=0,live=false){
+clearInterval(timer);if(!live){room=null;location.hash=''}
+lesson=l;W=true;C=c;forced=selected=ep=-1;rights=[0,4,7,56,60,63];message='';B=initial
+if(C)B=Array.from({length:64},(_,i)=>(row(i)+col(i))%2?(i<24?'M':i>=40?'m':' '):' ').join('')
+if(l>0){rights=[];B=' '.repeat(64);put(62,'k');for(let [i,x] of l==1?[[1,'R'],[5,'K'],[28,'n']]:[[4,'K'],[18,'N'],[34,'b']])put(i,x)}
+draw();scrollTo(0,0)}
+function draw(){
+let a=legal(),check=!C&&danger(B.indexOf(W?'k':'K'),W),t=lessons[lesson],turn=W?'White':'Black',end=!a.length
+let status=end?(check||C?(W?'Black':'White')+' wins':'Stalemate'):turn+' to move'+(check?' · Check':forced>=0?' · Jump again':'')
+main.innerHTML='<div class=game><div class=board>'+[...B].map((x,i)=>'<button aria-label="'+('abcdefgh'[col(i)])+(8-row(i))+' '+x+'" class="'+((row(i)+col(i))%2?'d':'')+(white(x)?' w':'')+(selected==i?' sel':'')+(a.some(([s,e])=>s==selected&&e==i)?' target':'')+'" onclick="tap('+i+')">'+(pieces[x.toLowerCase()]||'')+'</button>').join('')+'</div><div><small>'+(t?'LESSON '+(lesson+1)+' / 3':room?'ONLINE · YOU PLAY '+(side?'WHITE':'BLACK'):'LOCAL · TWO PLAYERS')+'</small><h2>'+(t?t[0]:C?'Checkers':'Chess')+'</h2><h3>'+(t?(!W?'Well played!':'Find the move'):status)+'</h3><p>'+(t?t[W?5:8]:C?'Move diagonally. Captures are mandatory. Reach the far side to crown a king.':'Select a piece to see its legal moves. Trap the opposing king in check to win.')+'</p><p><em>'+message+'</em></p>'+(t?W?'<button onclick="selected=lessons[lesson][6];message=\'Aim for '+('abcdefgh'[col(t[7])])+(8-row(t[7]))+'.\';draw()">Hint</button>':'<button class=lime onclick="start('+(lesson==2?-1:lesson+1)+')">'+(lesson==2?'Play chess':'Next lesson')+'</button>':room?'<button onclick="share()">Invite link</button>':'<button onclick="start(-1,C)">Restart</button>')+' '+(!t&&!room&&!C&&!end?'<button class=lime onclick="coach()">Ask coach</button> ':'')+'<button onclick="home()">Home</button></div></div>'}
+function tap(j,prom){
+if(room&&side!=W||lesson>=0&&!W)return
+let i=selected,a=legal()
+if(!a.some(([s,e])=>s==i&&e==j)){selected=a.some(([s])=>s==j)?j:-1;message=selected<0?'Choose a piece with a legal move.':({p:'Pawns advance straight and capture diagonally.',b:'Bishops move diagonally.',r:'Rooks move along rows and columns.',n:'Knights jump in an L shape.',q:'Queens move straight or diagonally.',k:'Kings step one square or castle when legal.'}[B[j].toLowerCase()]||'');return draw()}
+if(lesson>=0&&(i!=lessons[lesson][6]||j!=lessons[lesson][7])){message='Legal move. Try again to reach the lesson goal.';return draw()}
+if(B[i].toLowerCase()=='p'&&[0,7].includes(row(j))&&!prom)return popup('<h2>Promote to</h2>'+[...'qrbn'].map(x=>`<button onclick="modal.close();tap(${j},'${x}')">${pieces[x]}</button>`).join(''))
+let before=B[i];execute(i,j,prom);forced=selected=-1;message=''
+if(C&&jump([i,j])&&before==B[j]&&moves(j).some(k=>jump([j,k])))selected=forced=j
+else W=!W
+if(room)sync(true);else draw()}
+function share(){popup('<h2>Invite a friend</h2><p>Send this link to the second player. The first person to join takes Black.</p><input readonly value="'+location.href+'"><button class=lime onclick="copyLink(this)">Copy link</button>')}
+async function copyLink(b){modal.querySelector('input').select();try{await navigator.clipboard.writeText(location.href);b.textContent='Copied'}catch{b.textContent=document.execCommand('copy')?'Copied':'Copy selected URL'}}
+async function invite(c){
+if(location.protocol=='file:')return popup('<h2>Live play needs a server</h2><p>Run node server.js from the Atlas package and open the displayed address. Local games work offline.</p>')
+location.hash=Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join('');await join(c)}
+async function join(c){
+clearInterval(timer);room=location.hash.slice(1);key=localStorage[room] ||= Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join('');version=-1;side=true
+if(c!=null)start(-1,c,true)
+if(await sync(c!=null)){timer=setInterval(()=>sync(false),1800);if(c!=null)share()}}
+async function coach() {
+    const original = [B, W, ep, rights];
+    const candidates = legal();
+    const variations = [];
+    const lines = [W ? '1' : '0', candidates.length];
+    for (const [from, to] of candidates) {
+        execute(from, to);
+        W = !W;
+        const replies = legal();
+        variations.push(replies);
+        lines.push(replies.length + ' ' + (!replies.length && danger(B.indexOf(W ? 'k' : 'K'), W) ? 100000 : 0));
+        const position = [B, ep, rights];
+        for (const [replyFrom, replyTo] of replies) {
+            execute(replyFrom, replyTo);
+            lines.push(B.replaceAll(' ', '.'));
+            [B, ep, rights] = position;
+        }
+        [B, W, ep, rights] = original;
+    }
+    const view = main.firstChild;
+    try {
+        const response = await fetch('/coach', {method:'POST', body:lines.join(' ')});
+        if (!response.ok) throw new Error();
+        const {index, reply} = await response.json();
+        if (main.firstChild !== view) return;
+        const [from, to] = candidates[index];
+        const name = square => 'abcdefgh'[col(square)] + (8 - row(square));
+        selected = from;
+        message = 'Suggested move: ' + name(from) + ' to ' + name(to) + '. The coach compared the opponent’s strongest immediate replies.';
+        draw();
+        addReplay([from, to], variations[index], reply);
+    } catch {
+        if (main.firstChild !== view) return;
+        message = 'The C++ coach needs the Atlas server and a compiled engine.';
+        draw();
+    }
+}
+function addReplay(move, replies, preferred) {
+    const saved = [B, W, ep, rights];
+    execute(...move);
+    const afterMove = B;
+    W = !W;
+    const bestReply = replies[preferred];
+    const captured = bestReply && B[bestReply[1]];
+    if (bestReply) execute(...bestReply);
+    const afterReply = B;
+    [B, W, ep, rights] = saved;
+
+    const control = document.createElement('button');
+    control.textContent = 'Replay coach line';
+    main.querySelector('.game > div:last-child').append(control);
+    const square = i => 'abcdefgh'[col(i)] + (8-row(i));
+    control.onclick = () => {
+        popup('<h2>Predict the reply</h2><div class="replay-stage"><div class="board"></div></div><p aria-live="polite"></p><button data-tilt aria-pressed="false">3D view</button> <button class="lime" data-reveal>Reveal reply</button>');
+        const stage = modal.querySelector('.replay-stage');
+        const board = stage.querySelector('.board');
+        const feedback = modal.querySelector('p');
+        const reveal = modal.querySelector('[data-reveal]');
+        const tilt = modal.querySelector('[data-tilt]');
+        let from = -1;
+        let revealed = false;
+        let prediction = null;
+        tilt.onclick = () => tilt.setAttribute('aria-pressed',stage.classList.toggle('tilt'));
+        reveal.onclick = () => {
+            revealed = !revealed;
+            from = -1;
+            prediction = null;
+            render();
+        };
+        function render() {
+            const position = revealed ? afterReply : afterMove;
+            const highlight = revealed ? bestReply : move;
+            board.replaceChildren(...Array.from(position,(piece,i) => {
+                const cell = document.createElement('button');
+                cell.textContent = pieces[piece.toLowerCase()] || '';
+                cell.setAttribute('aria-label',square(i)+(piece===' '?' empty':' '+cell.textContent));
+                const target = replies.some(([origin,dest]) => origin === from && dest === i);
+                cell.className = ((row(i)+col(i))%2?'d ':'')+(white(piece)?'w ':'')+
+                    (highlight?.includes(i)||i===from?'sel ':'')+(target?'reply':'');
+                cell.disabled = revealed || !bestReply;
+                cell.onclick = () => {
+                    const guess = replies.find(([origin,dest]) => origin===from && dest===i);
+                    if (guess) {
+                        prediction = guess;
+                        revealed = true;
+                    } else {
+                        from = replies.some(([origin])=>origin===i) ? i : -1;
+                    }
+                    render();
+                };
+                return cell;
+            }));
+            reveal.hidden = !bestReply;
+            reveal.textContent = revealed ? 'Try again' : 'Reveal reply';
+            if (!bestReply) {
+                feedback.textContent = 'After '+move.map(square).join(' to ')+', the opponent has no legal reply.';
+            } else if (revealed) {
+                const result = prediction ? (prediction === bestReply ? 'You found the coach’s reply. ' :
+                    'Your move is legal. The coach chose a different reply. ') : '';
+                feedback.textContent = result + bestReply.map(square).join(' to ') +
+                    (captured !== ' ' ? ' captures '+pieces[captured.toLowerCase()]+'.' : ' was the strongest reply by the coach’s material and center score.');
+            } else {
+                feedback.textContent = 'After '+move.map(square).join(' to ')+
+                    ', pick the opponent’s next move. Think like a defender closing a passing lane. What would you do immediately?';
+            }
+        }
+        render();
+    };
+}
+async function sync(send){
+let id=room
+try{let res=await fetch('/room/'+id,{method:'POST',body:JSON.stringify({key,version,state:send?[B,W,C,forced,rights,ep]:null})})
+if(room!=id)return
+if(!res.ok)throw Error()
+let data=await res.json();if(data.v<=version)return true
+side=data.white;version=data.v;[B,W,C,forced,rights,ep]=data.state;lesson=-1;selected=forced;message='';draw();return true
+}catch{if(room==id){home();popup('<p>Room unavailable, full or disconnected. Check your server and reopen the invitation.</p>')}}}
+if(/^#[a-f0-9-]{36}$/.test(location.hash))join();else home()
+</script></html>
+
+
+
+
+
