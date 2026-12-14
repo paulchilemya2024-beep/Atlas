@@ -122,50 +122,36 @@ clearInterval(timer);room=location.hash.slice(1);key=localStorage[room] ||= Arra
 if(c!=null)start(-1,c,true)
 if(await sync(c!=null)){timer=setInterval(()=>sync(false),1800);if(c!=null)share()}}
 async function coach() {
-    const original = [B, W, ep, rights];
-    const candidates = legal();
-    const variations = [];
-    const lines = [W ? '1' : '0', candidates.length];
-    for (const [from, to] of candidates) {
-        execute(from, to);
-        W = !W;
-        const replies = legal();
-        variations.push(replies);
-        lines.push(replies.length + ' ' + (!replies.length && danger(B.indexOf(W ? 'k' : 'K'), W) ? 100000 : 0));
-        const position = [B, ep, rights];
-        for (const [replyFrom, replyTo] of replies) {
-            execute(replyFrom, replyTo);
-            lines.push(B.replaceAll(' ', '.'));
-            [B, ep, rights] = position;
-        }
-        [B, W, ep, rights] = original;
-    }
     const view = main.firstChild;
+    const body = [B.replaceAll(' ', '.'), W ? 'w' : 'b', rights.length ? rights.join(',') : '-', ep >= 0 ? ep : '-', 5].join(' ');
     try {
-        const response = await fetch('/coach', {method:'POST', body:lines.join(' ')});
+        const response = await fetch('/coach', {method:'POST', body});
         if (!response.ok) throw new Error();
-        const {index, reply} = await response.json();
+        const {from, to, promo, replyFrom, replyTo} = await response.json();
         if (main.firstChild !== view) return;
-        const [from, to] = candidates[index];
         const name = square => 'abcdefgh'[col(square)] + (8 - row(square));
+        if (from < 0) { message = 'The coach finds no legal move in this position.'; return draw(); }
         selected = from;
-        message = 'Suggested move: ' + name(from) + ' to ' + name(to) + '. The coach compared the opponent’s strongest immediate replies.';
+        message = 'Suggested move: ' + name(from) + ' to ' + name(to) +
+            (promo !== '-' ? ' (promote to ' + pieces[promo] + ')' : '') +
+            '. The coach searched several moves ahead, scoring material and position.';
         draw();
-        addReplay([from, to], variations[index], reply);
+        addReplay([from, to], promo === '-' ? 'q' : promo, replyFrom, replyTo);
     } catch {
         if (main.firstChild !== view) return;
         message = 'The C++ coach needs the Atlas server and a compiled engine.';
         draw();
     }
 }
-function addReplay(move, replies, preferred) {
+function addReplay(move, promo, replyFrom, replyTo) {
     const saved = [B, W, ep, rights];
-    execute(...move);
+    execute(move[0], move[1], promo);
     const afterMove = B;
     W = !W;
-    const bestReply = replies[preferred];
-    const captured = bestReply && B[bestReply[1]];
-    if (bestReply) execute(...bestReply);
+    const replies = legal();
+    const bestReply = replyFrom >= 0 ? replies.find(([o, d]) => o === replyFrom && d === replyTo) : null;
+    const captured = bestReply ? B[bestReply[1]] : ' ';
+    if (bestReply) execute(bestReply[0], bestReply[1]);
     const afterReply = B;
     [B, W, ep, rights] = saved;
 
