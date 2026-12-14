@@ -18,6 +18,71 @@
 .player{display:grid;place-items:center;width:clamp(24px,5vw,48px);aspect-ratio:1;background:#caf85a;color:#13251a;font-weight:bold;box-shadow:0 5px #77922f}
 .defender{background:#ad9fff;color:#181032;box-shadow:0 5px #6753a6}.ball{z-index:2;width:clamp(10px,2vw,20px);aspect-ratio:1;background:white;box-shadow:0 2px #9fa7ad}
 @media(prefers-reduced-motion:reduce){.player,.ball{transition:none}}
+
+/* ---- v2 polish: depth, motion, micro-interactions (dark + lime) ---- */
+html{scroll-behavior:smooth}
+::selection{background:#caf85a;color:#101419}
+*::-webkit-scrollbar{width:11px;height:11px}
+*::-webkit-scrollbar-thumb{background:#2a2b3c;border:3px solid #090a10;border-radius:10px}
+*::-webkit-scrollbar-thumb:hover{background:#3a3b52}
+
+/* ambient aurora drifting behind the page, visible in the margins */
+body::before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(38vw 38vw at 18% 18%,#caf85a1c,transparent 60%),
+    radial-gradient(46vw 46vw at 86% 28%,#6a52c224,transparent 62%),
+    radial-gradient(42vw 42vw at 62% 92%,#3a2f6b26,transparent 62%);
+  animation:aurora 26s ease-in-out infinite alternate}
+@keyframes aurora{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,3%,0) scale(1.12)}}
+
+/* logo mark + animated gradient on the hero accent word */
+header strong em{filter:drop-shadow(0 0 7px #caf85a99)}
+h1 em{background:linear-gradient(100deg,#caf85a 0%,#9be6ff 50%,#caf85a 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:220% 0}}
+
+/* buttons: spring lift, press, focus ring, lime glow */
+button{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .2s,filter .2s,background .2s,color .2s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(0) scale(.98)}
+button:focus-visible{outline:2px solid #caf85a;outline-offset:3px}
+.lime{box-shadow:0 6px 20px #caf85a22}
+.lime:hover{box-shadow:0 12px 32px #caf85a40}
+button:disabled{opacity:.85;cursor:default;transform:none}
+
+/* section: soft outer glow and a hairline top sheen */
+section{box-shadow:0 30px 80px -30px #000,0 0 60px -20px #5546983a}
+
+/* tactics-lab cards */
+article button{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .2s}
+article button:hover{transform:translateY(-5px);box-shadow:0 20px 44px -16px #000a,0 0 0 1px #caf85a45}
+article button svg{transition:transform .35s ease}
+article button:hover svg{transform:scale(1.04)}
+
+/* board: framed glow, calmer hover, pulsing selection + target dots */
+.board{box-shadow:0 0 0 1px #ffffff12,0 24px 60px -18px #000c,0 0 44px -8px #6a52c238}
+.board button{transition:background .18s,box-shadow .2s,filter .15s}
+.board button:hover{filter:brightness(1.1);transform:none}
+.board button:active{transform:none}
+.board .sel{box-shadow:inset 0 0 0 3px #eaffb0,0 0 20px #caf85a66;animation:selpulse 1.7s ease-in-out infinite}
+@keyframes selpulse{50%{box-shadow:inset 0 0 0 3px #eaffb0,0 0 30px #caf85aad}}
+.target:after{animation:pop .22s ease-out,tpulse 1.5s ease-in-out .22s infinite}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes tpulse{50%{transform:scale(1.2)}}
+
+/* coach "thinking" spinner */
+button .spin{display:inline-block;width:15px;height:15px;margin-right:9px;vertical-align:-2px;
+  border:2px solid #10141940;border-top-color:#101419;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* dialog: spring entrance + blurred backdrop */
+dialog[open]{animation:popin .26s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes popin{from{opacity:0;transform:translateY(10px) scale(.95)}}
+dialog::backdrop{backdrop-filter:blur(5px)}
+
+@media(prefers-reduced-motion:reduce){
+  body::before,h1 em,.board .sel,.target:after,article button svg,dialog[open]{animation:none}
+}
 </style>
 <header><strong><em>◢</em> ATLAS</strong><nav><button onclick="home()">Home</button><button onclick="learn()">Learn</button><button onclick="choose(false)">Play</button></nav><button class=lime onclick="choose(true)">＋ Invite a friend</button></header><main></main><dialog></dialog>
 <script>
@@ -124,6 +189,8 @@ if(await sync(c!=null)){timer=setInterval(()=>sync(false),1800);if(c!=null)share
 async function coach() {
     const view = main.firstChild;
     const body = [B.replaceAll(' ', '.'), W ? 'w' : 'b', rights.length ? rights.join(',') : '-', ep >= 0 ? ep : '-', 5].join(' ');
+    const btn = main.querySelector('button[onclick="coach()"]');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Thinking…'; }
     try {
         const response = await fetch('/coach', {method:'POST', body});
         if (!response.ok) throw new Error();
